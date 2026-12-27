@@ -47,13 +47,24 @@ footer{bottom:5vh;gap:2.5vw;font-size:14px}.row{gap:4px}#scene{min-width:132px;f
 #sheet{cursor:zoom-in}#sheet.zoom{cursor:zoom-out;z-index:10}
 #sheet.zoom .taskrow:hover{transform:none}
 @media(max-aspect-ratio:1/1){#mind svg{mask-image:radial-gradient(circle at 50% 44.7%,transparent 5vw,black 6vw)}}
+#sheet{
+ background:linear-gradient(112deg,#f3efe3 0%,#fffef9 17%,#fffefa 57%,#edf1ee 100%);
+ border-radius:.14vh;
+ box-shadow:inset 0 1px 1px white,0 1px #dce1dc,0 2px #b1bdbb,0 3px #76888b,
+  1.2vh 2.4vh 3.2vh #000b,0 0 7vh #58e3ff29;
+ will-change:transform;
+}
+#sheet::before,#sheet::after{content:"";position:absolute;inset:0;pointer-events:none}
+#sheet::before{background:linear-gradient(105deg,#0d32431c,transparent 28%,#fff9 50%,transparent 70%,#1029391a);background-size:190% 100%;background-position:var(--lit,50%) center}
+#sheet::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='145' height='145'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23grain)' d='M0 0h145v145H0z'/%3E%3C/svg%3E");opacity:.066}
+#sheet.zoom{transition:transform .35s ease-out}
 </style></head><body>
 <div id="space"></div>
 <header><div class="brand"><svg viewBox="0 0 44 38"><circle cx="22" cy="19" r="13"/><ellipse cx="22" cy="19" rx="21" ry="6" transform="rotate(-24 22 19)"/><circle cx="39" cy="9" r="2" fill="currentColor"/></svg>Создание навыка</div>
 <button id="full" aria-label="Полный экран" title="Полный экран"><svg><path d="M3 8V3H8M13 3H18V8M18 13V18H13M8 18H3V13"/></svg></button></header>
 <div id="intro"><div class="kicker">Глава 03</div><h1>Карта задач</h1><p>Всё важное в нужный момент</p><button id="start"><svg viewBox="0 0 20 20"><path d="M4 3L17 10L4 17Z" fill="currentColor"/></svg>Начать</button></div>
 <div id="caption"></div><div id="hint" hidden>Пространство реагирует на движение мыши</div>
-<footer><div id="scene"></div><div id="track"><div id="line"><i></i><i style="left:62.5%"></i><i style="left:89.286%"></i></div><input id="seek" type="range" min="0" max="56" value="0" step=".01" aria-label="Время воспроизведения"></div><div id="time"></div>
+<footer><div id="scene"></div><div id="track"><div id="line"><i></i><i style="left:62.5%"></i><i style="left:91.964%"></i></div><input id="seek" type="range" min="0" max="56" value="0" step=".01" aria-label="Время воспроизведения"></div><div id="time"></div>
 <div class="row"><button id="prev" title="Назад" aria-label="Назад"><svg><path d="M14 4L7 10.5L14 17"/></svg></button><button id="toggle"></button><button id="next" title="Вперёд" aria-label="Вперёд"><svg><path d="M7 4L14 10.5L7 17"/></svg></button></div></footer>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
@@ -295,7 +306,7 @@ function draw(dt){
  camera.position.set(sin(clock*.3)*.07,0,cam);camera.lookAt(0,0,0);camera.updateMatrixWorld();
  let rad=cover?(small?min(.255,aspect*.42):min(.46,aspect*.295)):(.457*ease(16.1,18.95,t));
  if(!cover)rad*=min(1,aspect*(small?.91:1.22))*(1-(small?.32:.22)*spread);
- rad*=(1-(small?.63:.32)*ease(35,36,t))*(1-ease(35,36,t)*(1-ease(39,40,t)))*(1-ease(49.8,51,t));
+ rad*=(1-(small?.63:.32)*ease(35,36,t))*(1-ease(35,36,t)*(1-ease(39,40,t)))*(1-ease(51.32,52.7,t));
  hero.position.set(half*aspect*ax,half*(ay+.018*sin(clock*1.6)),0);hero.scale.setScalar(half*rad);hero.visible=rad>.001;
  hero.quaternion.copy(camera.quaternion);hero.rotateY(-Math.atan(ax*aspect*.324));hero.rotateX(Math.atan(ay*.324));
  ring.rotation.set(1.94+.072*cos(clock*.6),.07*sin(clock*.42),-.22+.12*sin(clock*.5),'ZYX');
@@ -563,7 +574,7 @@ prepare();
 const rigidFace=new T.PlaneGeometry(1,.58);
 function showTasks(dt,half,cam){
  if(t!==56||!atEnd)endClock=clock;atEnd=t===56;
- if(!ready||t<20.25||t>=51.6){for(const n of notes)n.o.visible=false;lastPick=-1;return}
+ if(!ready||t<20.25||t>=53.1){for(const n of notes)n.o.visible=false;lastPick=-1;return}
  while(notes.length<data.length&&arrival(notes.length)<=t)make(notes.length);
  const rate=1-Math.exp(-dt*5);
  const hit=active&&(performance.now()-lastPointer<550||(!playing&&t<56))?ray.intersectObjects([ball,...notes.filter(n=>n.o.visible).map(n=>n.o)],false)[0]:null;
@@ -683,16 +694,19 @@ function gust(o,i,unit){
  const [x,y]=resting(i),dist=Math.hypot(x*aspect,y-.106);
  const dt=t-47.4-2.1*dist/reach();
  if(dt<0)return;
- const shake=sin(20*dt)*Math.exp(-3.85*dt);
- o.rotation.x+=.62*shake;o.rotation.z+=.155*shake*Math.sign(x);
- o.position.x+=unit*x*.063*shake;o.position.y+=unit*(y-.106)*.115*shake;
- o.position.z+=.65*shake;
- const f=ease(49.8,51.25,t);
+ // One outward impulse with zero speed and acceleration at both ends.
+ const soft=q=>q*q*q*(10+q*(-15+6*q));
+ const lift=dt<.58?soft(dt/.58):1-soft(clamp((dt-.58)/1.36));
+ o.rotation.x+=.105*lift;o.rotation.z+=.047*lift*Math.sign(x);
+ o.position.x+=unit*aspect*x*.058*lift;
+ o.position.y+=unit*(y-.106)*.068*lift;
+ o.position.z+=.104*lift;
+ const f=ease(51.32,52.75,t);
  if(f){
   const [tx,ty]=targets[i];
   o.position.x=mix(o.position.x,tx*aspect*unit,f);
   o.position.y=mix(o.position.y,ty*unit,f);
-  o.scale.multiplyScalar(1-ease(50.18,51.35,t))
+  o.scale.multiplyScalar(1-ease(51.68,52.85,t))
  }
 }
 function overlay(id,html){
@@ -729,28 +743,38 @@ function highlight(k){rows.forEach(r=>r.classList.toggle('related',r.dataset.g==
 rows.forEach(r=>{r.onpointerenter=()=>highlight(r.dataset.g);r.onpointerleave=()=>highlight(null)});
 let zoom=false;
 sheet.onclick=e=>{
- if(t<51.3)return;
+ if(t<52.85)return;
  zoom=!zoom;
  const bounds=sheet.getBoundingClientRect();
  sheet.style.transformOrigin=zoom?((e.clientX-bounds.left)/bounds.width*100)+'% '+((e.clientY-bounds.top)/bounds.height*100)+'%':'center';
  sheet.classList.toggle('zoom',zoom);
 };
 function updateSheet(){
- if(t<51.3&&zoom){zoom=false;sheet.classList.remove('zoom');sheet.style.transformOrigin='center'}
+ if(t<52.85&&zoom){zoom=false;sheet.classList.remove('zoom');sheet.style.transformOrigin='center'}
 
  boardPanel.style.opacity=ease(35.55,36.16,t)*(1-ease(38.85,39.4,t));
  mind.style.opacity=ease(39.73,40.35,t)*(1-ease(42.85,43.38,t));
- const f=ease(49.85,51.23,t);
- sheet.style.opacity=f;sheet.style.pointerEvents=t>=51.3?'auto':'none';
- sheet.style.transform='translate(-50%,-50%) scale('+(zoom?(small?2.45:1.55):.91+.09*f)+')';
- sheet.style.setProperty('--ink',ease(50.72,51.5,t));
- sheet.classList.toggle('today',t>=53)
+ const f=ease(51.35,52.73,t);
+ sheet.style.opacity=f;sheet.style.pointerEvents=t>=52.85?'auto':'none';
+ if(f>0){
+  const phase=clock*.56,settle=1-ease(51.35,53.42,t);
+  const tilt=zoom?0:(small?.56:1);
+  const pitch=tilt*(4+2.7*sin(phase)+19*settle);
+  const yaw=tilt*(11*cos(phase)-21*settle);
+  const roll=tilt*(1.55*sin(phase+.56)-5*settle);
+  const drift=tilt*(.53*cos(phase*1.28)+3*settle);
+  const size=zoom?(small?2.45:1.55):.94-.22*settle;
+  sheet.style.transform='translate(-50%,-50%) perspective(155vh) translateY('+drift+'vh) rotateX('+pitch+'deg) rotateY('+yaw+'deg) rotateZ('+roll+'deg) scale('+size+')';
+  sheet.style.setProperty('--lit',(50+3.1*yaw)+'%');
+ }
+ sheet.style.setProperty('--ink',ease(51.92,52.85,t));
+ sheet.classList.toggle('today',t>=54.1)
 }
 
-const starts=[0,7,16,23,35,50],names=['Рождение','Память','Помощница','Поток задач','Новый навык','Карта задач'];
+const starts=[0,7,16,23,35,51.5],names=['Рождение','Память','Помощница','Поток задач','Новый навык','Карта задач'];
 let state='';
 function ui(){
- idx=t<7?0:t<16?1:t<23?2:t<35?3:t<50?4:5;
+ idx=t<7?0:t<16?1:t<23?2:t<35?3:t<51.5?4:5;
  $('intro').hidden=!cover;
  $('hint').hidden=cover||t>3.5;
  $('seek').value=t;$('line').style.setProperty('--pct',t/56*100+'%');
@@ -763,10 +787,10 @@ function ui(){
  let btn=$('toggle'),title=playing?'Пауза':t>=56?'Сначала':'Воспроизвести';
  btn.title=title;btn.setAttribute('aria-label',title);
  btn.innerHTML='<svg>'+(playing?'<path stroke-width="3" d="M7 5V16M14 5V16"/>':t>=56?'<path d="M4 10A7 7 0 1 1 6 16M4 4V10H10"/>':'<path d="M6 4L17 10.5L6 17Z" fill="currentColor"/>')+'</svg>';
- $('caption').textContent=cover?'':idx===0?'Сначала была идея':idx===1?(t<11?'Потом появилась структура':'У меня появилась память'):idx===2?'Так появилась я. Твоя ИИ-помощница.':t<27?'Я запоминала каждую задачу':t<31?'Но задач становилось всё больше…' :t<35?'Как увидеть всё сразу?':t<39?'Канбан показал, на каком этапе каждая задача':t<43?'Интеллект-карта показала связи внутри проектов':t<47?'А мне нужно было видеть и связи, и сроки':t<50?'Так я получила навык «Карта задач»':t<53?'Я собрала все 24 задачи на одном листе':'Теперь я вижу, что важно сегодня'
+ $('caption').textContent=cover?'':idx===0?'Сначала была идея':idx===1?(t<11?'Потом появилась структура':'У меня появилась память'):idx===2?'Так появилась я. Твоя ИИ-помощница.':t<27?'Я запоминала каждую задачу':t<31?'Но задач становилось всё больше…' :t<35?'Как увидеть всё сразу?':t<39?'Канбан показал, на каком этапе каждая задача':t<43?'Интеллект-карта показала связи внутри проектов':t<47?'А мне нужно было видеть и связи, и сроки':t<51.5?'Так я получила навык «Карта задач»':t<54?'Я собрала все 24 задачи на одном листе':'Теперь я вижу, что важно сегодня'
  $('caption').classList.toggle('flow',idx>=3)
  }
- $('caption').style.opacity=idx===0?ease(.25,1.2,t)*(1-ease(4.5,6.3,t)):idx===1?(t<11?ease(7.25,8,t)*(1-ease(10.3,11,t)):ease(11,11.65,t)*(1-ease(14,14.8,t))):idx===2?ease(18,19.5,t)*(1-ease(22.4,23,t)):t<27?ease(23,23.55,t)*(1-ease(26.4,27,t)):t<31?ease(27,27.6,t)*(1-ease(30.4,31,t)):t<35?ease(31,32,t)*(1-ease(34.5,35,t)):t<39?ease(35,35.6,t)*(1-ease(38.6,39,t)):t<43?ease(39,39.6,t)*(1-ease(42.6,43,t)):t<47?ease(43,43.6,t)*(1-ease(46.6,47,t)):t<50?ease(47,47.5,t)*(1-ease(49.6,50,t)):t<53?ease(50,50.6,t)*(1-ease(52.6,53,t)):ease(53,53.6,t);
+ $('caption').style.opacity=idx===0?ease(.25,1.2,t)*(1-ease(4.5,6.3,t)):idx===1?(t<11?ease(7.25,8,t)*(1-ease(10.3,11,t)):ease(11,11.65,t)*(1-ease(14,14.8,t))):idx===2?ease(18,19.5,t)*(1-ease(22.4,23,t)):t<27?ease(23,23.55,t)*(1-ease(26.4,27,t)):t<31?ease(27,27.6,t)*(1-ease(30.4,31,t)):t<35?ease(31,32,t)*(1-ease(34.5,35,t)):t<39?ease(35,35.6,t)*(1-ease(38.6,39,t)):t<43?ease(39,39.6,t)*(1-ease(42.6,43,t)):t<47?ease(43,43.6,t)*(1-ease(46.6,47,t)):t<51.5?ease(47,47.5,t)*(1-ease(50.95,51.5,t)):t<54?ease(51.5,52.1,t)*(1-ease(53.55,54,t)):ease(54.1,54.7,t);
 
 }
 function jump(n,run=true){cover=n<0;t=max(0,min(n,56));playing=run&&!cover&&t<56;ui()}
